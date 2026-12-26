@@ -1,0 +1,24 @@
+name: Construir ISO
+
+on:
+  push:
+    branches: [main]
+    paths: [config/**, construir.sh, .github/workflows/construir-iso.yml]
+  workflow_dispatch:
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container:
+      image: debian:trixie
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash construir.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: techfaro-os
+          path: techfaro-os.iso
+          compression-level: 0
+          if-no-files-found: error

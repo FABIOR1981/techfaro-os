@@ -1,0 +1,3 @@
+#!/bin/sh
+set -e
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="TechFaRo OS"/' /usr/lib/os-release

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Barra TechFaRo
+Exec=techfaro-panel
+OnlyShowIn=KDE;
+NoDisplay=true

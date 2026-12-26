@@ -1,0 +1,43 @@
+#!/bin/bash
+
+terminal() { konsole --hold -e bash -c "$1"; }
+
+while op=$(kdialog --title "TechFaRo - Herramientas" --menu "¿Qué necesitás hacer?" \
+  diag "Informe del equipo y de los discos" \
+  smart "Salud del disco" \
+  testdisk "Recuperar particiones" \
+  photorec "Recuperar archivos borrados" \
+  clon "Clonar o respaldar discos" \
+  part "Editar particiones" \
+  ram "Probar memoria RAM" \
+  cpu "Prueba de esfuerzo del procesador (5 min)" \
+  virus "Buscar virus en una carpeta" \
+  espacio "Ver qué ocupa espacio" \
+  borrar "Borrado seguro de un disco" \
+  --geometry 480x460); do
+  case $op in
+    diag)
+      informe="$HOME/informe-$(date +%F-%H%M).txt"
+      {
+        inxi -Fxz -c0
+        for d in $(lsblk -dno NAME,TYPE | awk '$2=="disk"{print $1}'); do
+          echo; echo "== /dev/$d"; sudo smartctl -H -i "/dev/$d"
+        done
+      } > "$informe" 2>&1
+      kate "$informe" & ;;
+    smart) pkexec gsmartcontrol & ;;
+    testdisk) terminal "sudo testdisk" & ;;
+    photorec) terminal "echo 'Guardá lo recuperado en OTRO disco.'; sudo photorec" & ;;
+    clon) terminal "sudo clonezilla" & ;;
+    part) pkexec gparted & ;;
+    ram) terminal "sudo memtester 1G 1; echo 'Para una prueba completa, elegí Memtest86+ al arrancar.'" & ;;
+    cpu) terminal "stress-ng --cpu 0 --timeout 5m --metrics-brief; sensors" & ;;
+    virus)
+      dir=$(kdialog --getexistingdirectory /media) &&
+        terminal "sudo freshclam; clamscan -r -i $(printf %q "$dir")" & ;;
+    espacio) filelight & ;;
+    borrar)
+      kdialog --warningcontinuecancel "El borrado seguro es irreversible. Revisá bien qué disco elegís." &&
+        terminal "sudo nwipe" & ;;
+  esac
+done

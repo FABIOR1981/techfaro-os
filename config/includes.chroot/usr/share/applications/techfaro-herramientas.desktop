@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Herramientas TechFaRo
+Comment=Reparación, recuperación y pruebas
+Exec=techfaro-herramientas
+Icon=techfaro
+Categories=System;Utility;

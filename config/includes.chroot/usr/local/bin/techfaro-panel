@@ -1,0 +1,12 @@
+#!/bin/bash
+marca="$HOME/.config/techfaro-panel"
+[ -e "$marca" ] && exit 0
+
+# plasmashell tarda en registrarse en D-Bus
+for _ in {1..30}; do
+  sleep 2
+  gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
+    --method org.kde.PlasmaShell.evaluateScript "$(cat /usr/share/techfaro/panel.js)" &&
+    { touch "$marca"; exit 0; }
+done
+exit 1
